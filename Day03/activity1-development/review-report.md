@@ -19,13 +19,13 @@
 
 | ID | Nhóm | Severity | Vị trí | Vấn đề | Đề xuất | Phân loại | Decision (Human) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RV-1 | Bug | Minor | `src/services/waitlistService.js` `parseId` | `Number(true) === 1` nên `patientId: true` được chấp nhận như bệnh nhân 1 | Chỉ nhận `number` hoặc chuỗi chữ số (`/^\d+$/`) | **FIX NOW** (sửa 1 dòng, tránh tạo nhầm mục chờ) | |
-| RV-2 | Bug | Minor | `waitlistService.js`, xử lý `note` | `note` là object sẽ thành chuỗi `"[object Object]"` và được lưu | Không phải chuỗi thì 400 `Dữ liệu không hợp lệ` | **FIX NOW** | |
-| RV-3 | Test coverage | Major | `waitlistRepository.js`, `migrate.js` | SQL và unique index chưa được chạy thật (coverage 33–43%); tranh chấp mới chỉ mô phỏng | Test tích hợp + test đồng thời khi có PostgreSQL | **TECH DEBT** (chặn bởi môi trường, đã có task T-05) | |
-| RV-4 | Maintainability | Minor | `waitlistRepository.findPatientById` | Tra bệnh nhân nằm trong repository danh sách chờ vì repo chưa có `patientRepository` | Giữ nguyên; tách khi có tính năng thứ hai cần tra bệnh nhân | **TECH DEBT** | |
-| RV-5 | Consistency | Minor | `parseId` dùng câu `Dữ liệu không hợp lệ` cho mã không phải số | CX-1 được duyệt cho “chuyên khoa không tồn tại”; dùng lại câu này cho mã sai định dạng là mở rộng phạm vi của CX-1 | Human xác nhận dùng chung câu chữ, hoặc đặt câu riêng | **Cần Human quyết** | |
-| RV-6 | Tooling | Minor | Gốc repo | `npm run lint` lỗi “không tìm thấy cấu hình ESLint” **cả trên code gốc** (lỗi có sẵn, không do T-02) | Thêm `.eslintrc` là việc ngoài phạm vi task | **TECH DEBT** | |
-| RV-7 | Security | Info | `addToWaitlist(input, staffUser)` | Service tin `staffUser.id` do route truyền; xác thực demo giả mạo được (ADR-002) | Đúng thiết kế: phân quyền ở route (T-03); ghi vào handoff | Không cần sửa | |
+| RV-1 | Bug | Minor | `src/services/waitlistService.js` `parseId` | `Number(true) === 1` nên `patientId: true` được chấp nhận như bệnh nhân 1 | Chỉ nhận `number` hoặc chuỗi chữ số (`/^\d+$/`) | **FIX NOW** (sửa 1 dòng, tránh tạo nhầm mục chờ) | Accept · FIX NOW · ✅ đã sửa |
+| RV-2 | Bug | Minor | `waitlistService.js`, xử lý `note` | `note` là object sẽ thành chuỗi `"[object Object]"` và được lưu | Không phải chuỗi thì 400 `Dữ liệu không hợp lệ` | **FIX NOW** | Accept · FIX NOW · ✅ đã sửa |
+| RV-3 | Test coverage | Major | `waitlistRepository.js`, `migrate.js` | SQL và unique index chưa được chạy thật (coverage 33–43%); tranh chấp mới chỉ mô phỏng | Test tích hợp + test đồng thời khi có PostgreSQL | **TECH DEBT** (chặn bởi môi trường, đã có task T-05) | Accept · TECH DEBT |
+| RV-4 | Maintainability | Minor | `waitlistRepository.findPatientById` | Tra bệnh nhân nằm trong repository danh sách chờ vì repo chưa có `patientRepository` | Giữ nguyên; tách khi có tính năng thứ hai cần tra bệnh nhân | **TECH DEBT** | Accept · TECH DEBT |
+| RV-5 | Consistency | Minor | `parseId` dùng câu `Dữ liệu không hợp lệ` cho mã không phải số | CX-1 được duyệt cho “chuyên khoa không tồn tại”; dùng lại câu này cho mã sai định dạng là mở rộng phạm vi của CX-1 | Human xác nhận dùng chung câu chữ, hoặc đặt câu riêng | **Cần Human quyết** | Dùng chung câu chữ CX-1 |
+| RV-6 | Tooling | Minor | Gốc repo | `npm run lint` lỗi “không tìm thấy cấu hình ESLint” **cả trên code gốc** (lỗi có sẵn, không do T-02) | Thêm `.eslintrc` là việc ngoài phạm vi task | **TECH DEBT** | Accept · TECH DEBT |
+| RV-7 | Security | Info | `addToWaitlist(input, staffUser)` | Service tin `staffUser.id` do route truyền; xác thực demo giả mạo được (ADR-002) | Đúng thiết kế: phân quyền ở route (T-03); ghi vào handoff | Không cần sửa | Không sửa · ghi vào handoff |
 
 ## 3. Câu hỏi bắt buộc
 
@@ -41,6 +41,11 @@
 - Chưa chạy migration thật, nên chưa chắc cú pháp `create table` chạy được trên PostgreSQL 16. Rủi ro thấp: cú pháp giống các bảng cũ.
 - Chưa chạy lại 14 test tích hợp cũ.
 
-## 5. Sau khi Human quyết
+## 5. Sau khi Human quyết (2026-12-02)
 
-Phần sửa và kết quả chạy lại test được cập nhật ở mục này.
+| Nhóm | Issue |
+| --- | --- |
+| Đã xử lý | RV-1: `parseId` chỉ nhận number hoặc chuỗi chữ số (test RV-1). RV-2: ghi chú không phải chuỗi thì 400 (test RV-2). RV-5: Human chấp nhận dùng chung câu `Dữ liệu không hợp lệ` |
+| Chưa xử lý (TECH DEBT) | RV-3 (test tích hợp + đồng thời khi có DB, T-05) · RV-4 (tách `patientRepository` sau) · RV-6 (cấu hình ESLint) |
+| Kết quả chạy lại unit test | **16/16 pass**; `waitlistService.js` line 100%, branch 97.44% |
+| Rủi ro còn lại | Chưa chạy migration, SQL thật và 14 test cũ (thiếu PostgreSQL); tranh chấp thật chưa được kiểm |

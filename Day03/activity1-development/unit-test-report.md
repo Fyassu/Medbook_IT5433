@@ -4,11 +4,11 @@
 
 ## 1. Kết quả
 
-**14 / 14 pass · 0 fail** · 172 ms
+**16 / 16 pass · 0 fail** (14 test ban đầu + 2 test cho RV-1, RV-2 sau review)
 
 | File | Line % | Branch % | Ghi chú |
 | --- | ---: | ---: | --- |
-| `src/services/waitlistService.js` | **100** | **96.97** | Đối tượng chính của task |
+| `src/services/waitlistService.js` | **100** | **97.44** | Đối tượng chính của task |
 | `src/repositories/waitlistRepository.js` | 32.56 | — | Bị mock; SQL chỉ kiểm được khi có DB (T-05) |
 | `src/repositories/userRepository.js` | 42.86 | — | Như trên |
 

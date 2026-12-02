@@ -10,8 +10,11 @@ const PG_UNIQUE_VIOLATION = "23505";
 const PG_FOREIGN_KEY_VIOLATION = "23503";
 
 // Số nguyên dương; khác thì báo lỗi, không đổi âm thầm (không dùng toInt: HT-GAP-11).
+// RV-1: chỉ nhận number hoặc chuỗi chữ số (Number(true) === 1 không được lọt qua).
 function parseId(value, name) {
-  const number = Number(required(value, name));
+  required(value, name);
+  const isDigits = typeof value === "string" && /^\d+$/.test(value.trim());
+  const number = typeof value === "number" || isDigits ? Number(value) : NaN;
   if (!Number.isInteger(number) || number <= 0) throw httpError(400, "Dữ liệu không hợp lệ");
   return number;
 }
@@ -29,7 +32,11 @@ async function addToWaitlist(input, staffUser) {
   const hasDoctor = input.preferredDoctorId !== undefined && input.preferredDoctorId !== null && input.preferredDoctorId !== "";
   const preferredDoctorId = hasDoctor ? parseId(input.preferredDoctorId, "preferredDoctorId") : null;
 
-  const note = input.note === undefined || input.note === null ? null : String(input.note).trim() || null;
+  // RV-2: ghi chú phải là chuỗi, không ép kiểu object thành "[object Object]".
+  if (input.note !== undefined && input.note !== null && typeof input.note !== "string") {
+    throw httpError(400, "Dữ liệu không hợp lệ");
+  }
+  const note = typeof input.note === "string" ? input.note.trim() || null : null;
   if (note && note.length > NOTE_MAX_LENGTH) {
     throw httpError(400, `Ghi chú quá dài (tối đa ${NOTE_MAX_LENGTH} ký tự)`);
   }

@@ -150,6 +150,22 @@ test("CX-2 ghi chú quá 300 ký tự → 400; ghi chú rỗng lưu null", async
   assert.equal(m.createEntry.mock.calls[0].arguments[0].note, null);
 });
 
+// RV-1 (review, Human: FIX NOW): boolean không được hiểu thành mã 1
+test("RV-1 patientId là boolean true → 400, không tạo mục cho bệnh nhân 1", async () => {
+  const m = mockRepositories();
+  await rejectsWith(waitlistService.addToWaitlist({ ...validInput, patientId: true }, STAFF), 400, "Dữ liệu không hợp lệ");
+  assert.equal(m.createEntry.mock.callCount(), 0);
+  await waitlistService.addToWaitlist({ ...validInput, patientId: "1" }, STAFF);
+  assert.equal(m.createEntry.mock.calls[0].arguments[0].patientId, 1);
+});
+
+// RV-2 (review, Human: FIX NOW): ghi chú không phải chuỗi
+test("RV-2 ghi chú là object → 400, không lưu '[object Object]'", async () => {
+  const m = mockRepositories();
+  await rejectsWith(waitlistService.addToWaitlist({ ...validInput, note: { x: 1 } }, STAFF), 400, "Dữ liệu không hợp lệ");
+  assert.equal(m.createEntry.mock.callCount(), 0);
+});
+
 // Lỗi không xác định không bị nuốt (để bộ xử lý lỗi chung trả 500)
 test("lỗi DB khác không bị biến thành lỗi nghiệp vụ", async () => {
   mockRepositories({ createEntry: async () => { throw new Error("connection lost"); } });
