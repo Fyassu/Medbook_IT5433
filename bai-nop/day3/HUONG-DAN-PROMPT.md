@@ -71,119 +71,224 @@ Với lệnh Spec-Kit, phần mô tả sau `/speckit-<lệnh>` **chính là prom
 
 ## Phần A: Chuyển tài liệu WB-2 thành Specification Package dạng Spec-Kit (trên nhánh `main`)
 
-### Quyết định cần chốt trước (từ AI-Ready-Specification §6)
-
-Hai mục này là của bạn. Chốt trước bước A2 để `specify` không phải hỏi lại:
-
-- **H-01:** có thêm biến `WAITLIST_ENABLED` (mặc định `true`; `false` thì không gọi Engine) không?
-- **H-02:** AC giao diện (08.2, 08.4, nhãn của 10.1, đánh dấu của 05.1): test tự động phần dữ liệu API + kiểm tay có ghi kết quả?
+**Cách đọc mỗi bước:** *Điều kiện* → *Bẫy* (phát hiện khi đọc file skill trong `.claude/skills/speckit-*/SKILL.md` và template trong `.specify/templates/`) → *Từ gợi ý thành câu prompt* → *Prompt* → *Kiểm tra*. Chỗ ghi **[Bạn quyết]** là quyết định của bạn; prompt nháp điền sẵn phương án mình đề xuất.
 
 ### A1. Constitution
 
-- **Mục tiêu:** chuyển 8 nguyên tắc của dự án vào `.specify/memory/constitution.md` để mọi lệnh sau tự kiểm theo.
-- **Khung 6 câu:** (2) nguồn duy nhất là `context/boi-canh-chung/10-nguyen-tac-va-rang-buoc.md` · (3) đủ 8 nguyên tắc I–VIII + ràng buộc kỹ thuật, version 1.0.0 · (4) không thêm nguyên tắc mới, không đưa chi tiết riêng của tính năng danh sách chờ (thứ tự khóa… thuộc `plan.md`) · (6) dừng sau khi ghi file.
+- **Điều kiện:** không có.
+- **Kết quả:** `.specify/memory/constitution.md`.
+
+**Bẫy:**
+- Template chỉ có **5 ô nguyên tắc**. Skill ghi “nếu người dùng nêu số lượng thì tôn trọng”: không nói “đúng 8” thì AI có thể gộp 8 nguyên tắc thành 5.
+- **Ngày phê chuẩn** (`RATIFICATION_DATE`) không có trong nguồn, nên AI sẽ hỏi lại hoặc để `TODO`.
+- Mục **Governance** là bắt buộc (quy trình sửa đổi, đánh version, rà tuân thủ), nhưng nguồn chỉ có đoạn cuối về hiệu lực và cách xử lý vi phạm. Không đưa sẵn thì AI tự đặt quy trình.
+
+| Khung | Tự hỏi | Câu trong prompt |
+| --- | --- | --- |
+| ① Nhiệm vụ | Tạo mới hay sửa? | Tạo v1.0.0 từ một nguồn duy nhất |
+| ② Đầu vào | Có nên thêm nguyên tắc riêng cho danh sách chờ (thứ tự khóa…)? | Không. Constitution là luật **toàn dự án**; quy ước riêng của tính năng thuộc `plan.md` |
+| ③ Đầu ra | Giữ phần “Lý do” và mã nguồn (K-xx, HT-GAP-xx) để làm gì? | Để AI ở các bước sau biết **khi nào** áp nguyên tắc, và reviewer trích dẫn được. Giữ cả hai |
+| ④ Ràng buộc | Hai mục còn lại của template điền gì? | Mục 2 = ràng buộc kỹ thuật; mục 3 = định nghĩa hoàn thành (lấy từ đoạn “Cách áp dụng” của nguồn) |
+| ⑤ Phần của bạn | Governance và ngày phê chuẩn | **[Bạn quyết]** ngày phê chuẩn (đề xuất 2026-12-02); Governance lấy từ đoạn cuối của nguồn + Human duyệt mọi sửa đổi |
+| ⑥ Điểm dừng | — | Chỉ ghi constitution |
 
 ```text
-/speckit-constitution Tạo constitution v1.0.0 cho MedBook, nguồn DUY NHẤT là
-context/boi-canh-chung/10-nguyen-tac-va-rang-buoc.md. Giữ đủ 8 nguyên tắc, mỗi nguyên tắc
-giữ phần "Lý do": I không phá 16 endpoint và 14 test cũ; II không thêm dependency runtime
-ngoài express, pg; III route → service → repository, service không gọi service; IV SQL thuần
-tham số hóa, không ORM; V đổi trạng thái slot trong giao dịch + khóa dòng, chuyển trạng thái
-khác bằng cập nhật có điều kiện, unique index làm lớp phòng thủ cuối; VI mọi luật có mã + nguồn
-quyết định, thiếu thì gắn [CẦN XÁC NHẬN], không tự bịa; VII tài liệu trước, code sau;
-VIII test suy từ AC, luồng chạm unique index phải có test đồng thời. Thêm mục ràng buộc kỹ
-thuật: Node 20, Express 4, PostgreSQL 16, frontend thuần không build, xác thực demo giữ
-nguyên nhưng kiểm quyền sở hữu ở tầng service, lỗi tiếng Việt không lộ SQL, seed chạy lại
-được và không ghi đè dữ liệu người dùng. Không thêm nguyên tắc ngoài tệp nguồn; không đưa
-chi tiết riêng của tính năng danh sách chờ vào constitution.
+/speckit-constitution Tạo constitution v1.0.0 cho MedBook. Nguồn DUY NHẤT:
+context/boi-canh-chung/10-nguyen-tac-va-rang-buoc.md. Có ĐÚNG 8 nguyên tắc (không gộp, không
+thêm), mỗi nguyên tắc giữ phần "Lý do" và mã nguồn trích (K-xx, HT-GAP-xx, NT-xx):
+I không phá 16 endpoint và 14 test cũ; II không thêm dependency runtime ngoài express, pg;
+III route → service → repository, service không gọi service; IV SQL thuần tham số hóa, không ORM;
+V đổi trạng thái slot trong giao dịch + khóa dòng, chuyển trạng thái khác bằng cập nhật có điều
+kiện, unique index làm lớp phòng thủ cuối; VI mọi luật có mã + nguồn quyết định, thiếu thì gắn
+[CẦN XÁC NHẬN], không tự bịa; VII tài liệu trước, code sau; VIII test suy từ AC, luồng chạm
+unique index phải có test đồng thời.
+Mục 2 "Ràng buộc kỹ thuật": Node 20, Express 4, PostgreSQL 16, frontend HTML/CSS/JS thuần không
+build; xác thực demo giữ nguyên nhưng kiểm quyền sở hữu ở tầng service; lỗi tiếng Việt không lộ
+SQL; seed chạy lại được và không ghi đè dữ liệu người dùng.
+Mục 3 "Định nghĩa hoàn thành": lấy từ đoạn "Cách áp dụng" của nguồn (không thêm dependency, 14 test
+cũ xanh, mọi luật có chỗ hiện thực và test, kiểm quyền sở hữu có test, mọi giả định đã xác nhận
+hoặc ghi thành câu hỏi mở).
+Governance: constitution có hiệu lực cao nhất khi mâu thuẫn về ràng buộc bất biến; vi phạm phải
+ghi lý do và vì sao phương án đơn giản hơn bị loại (ghi vào Complexity Tracking của plan); mọi
+sửa đổi do Human duyệt, đánh version theo semver. Ngày phê chuẩn: 2026-12-02.
+Không đưa chi tiết riêng của tính năng danh sách chờ vào constitution.
 ```
 
-**👤 Kiểm tra:** đủ I–VIII, không còn `[PLACEHOLDER]`, version 1.0.0. Commit: `docs: constitution v1.0.0`.
+**👤 Kiểm tra:**
+- `grep -cE "^### (I|II|III|IV|V|VI|VII|VIII)\b" .specify/memory/constitution.md` ra 8 (nếu AI đặt tiêu đề khác thì đếm bằng mắt).
+- `grep -nE "\[[A-Z_]{3,}\]" .specify/memory/constitution.md` không ra gì (không còn placeholder).
+- Đầu file có Sync Impact Report, version 1.0.0.
+
+Commit: `docs: constitution v1.0.0`.
 
 ### A2. Specify: dựng `spec.md` từ Requirement Context đã duyệt
 
-- **Mục tiêu:** `specs/001-waiting-list/spec.md` chứa US có ưu tiên, FR, AC Given-When-Then, edge case, tiêu chí thành công. Chỉ mô tả *cái gì / vì sao*.
-- **Khung 6 câu, chỗ dễ sai nhất:**
-  - (2) Nêu đúng file trong `bai-nop/day2/requirement-context/`, không để AI đọc `design-context/` (specify không bàn công nghệ).
-  - (4) **Giữ mã gốc**: US-xx, AC-xx.y, WL-BR-xx. Nguyên tắc VI nói mã chỉ cấp một lần. Nếu template cần FR-xxx thì ghi kèm mã WL-BR tương ứng.
-  - (4) Không đổi nội dung AC hay luật đã duyệt; không thêm luật mới.
-  - (5) Các mục đã có quyết định (D-xx) **không** được gắn `[NEEDS CLARIFICATION]`.
-- **Ánh xạ ưu tiên:** Must → P1, Should → P2, Could → P3; Won't → Out of Scope.
+- **Điều kiện:** xong A1.
+- **Kết quả:** `specs/001-waiting-list/spec.md` + `checklists/requirements.md`.
+
+**Bẫy:**
+- Skill **tự đặt tên ngắn** cho thư mục. Không nói tên thì có thể ra `001-waitlist-offer-engine`, trong khi hướng dẫn Activity 1 dùng đúng `specs/001-waiting-list/`.
+- Checklist tự kiểm của specify có mục *“No implementation details (languages, frameworks, APIs)”*, mà ít nhất 8 AC của mình nhắc endpoint (AC-08.1, 08.5, 08.6, 02.1, 02.6, 05.1, 05.5, 05.6). AI có thể tự viết lại hoặc bỏ các AC này. **[Bạn quyết]**, đề xuất: **giữ nguyên văn**, ghi ngoại lệ vì phải tương thích API cũ (nguyên tắc I). Viết lại AC đã duyệt là đổi yêu cầu sau khi Human duyệt.
+- Skill dặn *“use reasonable defaults, document in Assumptions”*, nên AI có thể tự lấp chỗ trống bằng giả định mới. Chặn bằng câu: giả định chỉ lấy từ tài liệu nguồn.
+- 78 AC rất dài, AI dễ tóm gọn hoặc gộp. Phải đòi **chép đủ, giữ mã**.
+- Có thể hỏi tối đa 3 câu (`[NEEDS CLARIFICATION]`, trả lời kiểu `Q1: A`). Câu nào đã có quyết định thì trả lời bằng mã D-xx.
+
+**Ánh xạ tài liệu WB-2 → mục của template spec:**
+
+| Mục template | Lấy từ |
+| --- | --- |
+| User Stories (Priority P1/P2/P3) + Independent Test | UserStories.md + PrioritizedBacklog.md: Must → P1, Should → P2, Could → P3 |
+| Acceptance Scenarios | AcceptanceCriteria.md: 78 AC, giữ mã AC-xx.y |
+| Edge Cases | Các AC loại Exception / Timeout / Conflict / Dữ liệu không hợp lệ |
+| Functional Requirements | BusinessRules.md: **FR-0xx ↔ WL-BR-xx cùng số** (FR-001 = WL-BR-01) để truy vết 1–1; WL-BR-27, 28 ghi là “không làm trong MVP” |
+| Key Entities | Mục chờ, lịch sử sửa ưu tiên, chuỗi đề xuất, đề xuất: mô tả nghiệp vụ, không tên bảng |
+| Success Criteria | Canvas (Success Criteria) + NFR-01, NFR-02; chưa có ngưỡng (D-26) |
+| Assumptions | BusinessProblem §1.6 (AS-01 → 07), S-01 (code là nguồn sự thật) |
+| Clarifications | Tóm tắt D-01 → D-40 kèm mã |
+| Out of Scope | US-12 → 19; dòng Out of Scope của Canvas |
 
 ```text
-/speckit-specify Tên ngắn của tính năng: waiting-list. Đây KHÔNG phải yêu cầu thô: dựng spec
-từ Requirement Package đã được Human duyệt ở Session 2, nằm trong bai-nop/day2/requirement-context/:
-BusinessProblem.md (bối cảnh, canvas, phạm vi, giả định), UserStories.md, PrioritizedBacklog.md
-(MoSCoW), BusinessRules.md (WL-BR-01 → 33 kèm nguồn quyết định), AcceptanceCriteria.md (78 AC,
-NFR-01, NFR-02), ClarificationLog.md (câu hỏi + quyết định D-xx).
-Phạm vi MVP gồm 12 US: Must (P1) US-01, 06, 07, 08, 09; Should (P2) US-02, 03, 04, 05, 10, 20;
-Could (P3) US-11. Các US Won't (US-12 → 19) đưa vào Out of Scope.
-Yêu cầu: giữ nguyên mã US-xx và AC-xx.y; mỗi FR ghi kèm mã WL-BR tương ứng; chép đủ 78 AC
-dạng Given-When-Then, giữ nguyên nghĩa; mục Clarifications tóm tắt các quyết định D-01 → D-40
-kèm mã; Success Criteria lấy từ Canvas (chưa có ngưỡng theo D-26).
-Quyết định của tôi cho hai mục mới: H-01 = <điền>; H-02 = <điền>.
-Ràng buộc: chỉ mô tả cái gì / vì sao, không bàn công nghệ; không thêm luật nghiệp vụ mới; không
-gắn [NEEDS CLARIFICATION] cho nội dung đã có quyết định D-xx. Nếu thấy hai tài liệu nguồn mâu
-thuẫn thì liệt kê ra cho tôi, không tự chọn.
+/speckit-specify Tên ngắn của tính năng: waiting-list (thư mục specs/001-waiting-list).
+Đây KHÔNG phải yêu cầu thô: dựng spec từ Requirement Package đã được Human duyệt ở Session 2,
+trong bai-nop/day2/requirement-context/: BusinessProblem.md, UserStories.md,
+PrioritizedBacklog.md, BusinessRules.md, AcceptanceCriteria.md, ClarificationLog.md.
+Không đọc design-context/ (spec chỉ mô tả cái gì / vì sao).
+Phạm vi 12 US: P1 (Must) US-01, 06, 07, 08, 09; P2 (Should) US-02, 03, 04, 05, 10, 20;
+P3 (Could) US-11. US-12 → 19 (Won't) và Out of Scope của Canvas đưa vào mục Out of Scope.
+Ánh xạ: Acceptance Scenarios = chép ĐỦ 78 AC, giữ mã AC-xx.y, không gộp, không đổi nghĩa;
+Functional Requirements: FR-0xx tương ứng WL-BR-xx cùng số; Success Criteria = Canvas + NFR-01,
+NFR-02 (chưa có ngưỡng, theo D-26); Assumptions chỉ lấy AS-01 → 07 và S-01, không tự thêm;
+Clarifications tóm tắt D-01 → D-40 kèm mã.
+Các AC nhắc endpoint (AC-08.1, 08.5, 08.6, 02.1, 02.6, 05.1, 05.5, 05.6) giữ NGUYÊN VĂN: đây là
+ngoại lệ có chủ đích vì phải tương thích API cũ (nguyên tắc I); ghi ngoại lệ này trong
+checklists/requirements.md thay vì viết lại AC.
+Ràng buộc: không thêm luật nghiệp vụ mới; không gắn [NEEDS CLARIFICATION] cho nội dung đã có
+quyết định D-xx; nếu hai tài liệu nguồn mâu thuẫn thì liệt kê cho tôi, không tự chọn.
 ```
 
-**👤 Kiểm tra:** đủ 12 US, 78 AC đúng mã; không còn `[NEEDS CLARIFICATION]`; `checklists/requirements.md` qua. Đối chiếu nhanh: số AC theo từng US có khớp bảng “Tổng hợp” ở cuối AcceptanceCriteria.md không. Commit.
+**👤 Kiểm tra** (chạy trong Git Bash tại thư mục dự án):
+- `grep -c "^### User Story" specs/001-waiting-list/spec.md` ra 12.
+- `grep -oE "AC-[0-9]+\.[0-9]+" specs/001-waiting-list/spec.md | sort -u | wc -l` ra 78.
+- `grep -oE "FR-[0-9]+" specs/001-waiting-list/spec.md | sort -u | wc -l` ra 33.
+- `grep -c "NEEDS CLARIFICATION" specs/001-waiting-list/spec.md` ra 0.
+- Mở `checklists/requirements.md`: mục “No implementation details” có ghi ngoại lệ, không bị đánh trượt im lặng.
+
+Commit.
 
 ### A3. Clarify
 
-- **Mục tiêu:** để Spec-Kit tự dò chỗ còn mơ hồ. Clarification Log đã có 38 câu nên kỳ vọng còn rất ít.
-- **Gợi ý:** chỉ cần gõ lệnh, rồi trả lời từng câu Spec-Kit hỏi. Câu hỏi nào đã có quyết định thì trả lời bằng mã: “đã quyết ở D-xx: …”.
+- **Điều kiện:** xong A2. Skill ghi rõ phải chạy **trước** `/speckit-plan`.
+- **Kết quả:** mục `## Clarifications` → `### Session <ngày>` trong `spec.md`.
+
+**Bẫy:**
+- Tối đa 5 câu, **hỏi từng câu**, mỗi câu có dòng `Recommended`. Rất dễ gõ “yes” theo quán tính, trong khi phương án AI đề xuất có thể **ngược quyết định WB-2**. Đối chiếu ClarificationLog trước khi trả lời.
+- Câu trả lời giới hạn ≤ 5 từ hoặc một chữ cái. Câu nào đã có quyết định thì trả lời gọn, ví dụ `Short: theo D-15`.
+- Lệnh báo *“no critical ambiguities”* là **kết quả tốt**: nó chứng minh Clarification Log ở WB-2 đã đủ. Ghi lại để đưa vào slide 2.
+- Câu trả lời **mới** (WB-2 chưa có) là một quyết định mới. Theo nguyên tắc VI, cấp mã tiếp theo (D-41…) để không có luật nào thiếu nguồn.
+
+| Khung | Tự hỏi | Câu trong prompt |
+| --- | --- | --- |
+| ① Trọng tâm | Vùng nào rủi ro nhất nếu còn mơ hồ? | Vòng đời đề xuất, đồng thời, quyền sở hữu, mốc thời gian |
+| ④ Ràng buộc | Tránh hỏi lại điều đã quyết thế nào? | “Câu đã có D-xx thì không hỏi lại” |
+| ⑤ Phần của bạn | Quyết định mới đánh mã ra sao? | “Ghi kèm mã D-41 trở đi” |
 
 ```text
-/speckit-clarify Ưu tiên các vùng rủi ro: vòng đời đề xuất, tranh chấp đồng thời, quyền sở
-hữu dữ liệu, mốc thời gian (15 phút, 30 phút, múi giờ). Câu nào đã có quyết định D-xx trong
-mục Clarifications thì không hỏi lại.
+/speckit-clarify Ưu tiên vùng rủi ro: vòng đời đề xuất (pending → accepted/declined/expired/
+cancelled), tranh chấp đồng thời, quyền sở hữu dữ liệu, mốc thời gian (hạn 15 phút, lead time
+30 phút, múi giờ). Câu nào đã có quyết định D-xx trong mục Clarifications thì không hỏi lại.
+Quyết định mới tôi đưa ra trong phiên này ghi kèm mã, bắt đầu từ D-41.
 ```
 
-**👤 Kiểm tra:** mỗi câu trả lời được ghi vào Clarifications; câu trả lời mới (không có trong WB-2) phải là quyết định của bạn và nên ghi chú vào mục Clarifications.
+**👤 Kiểm tra:** câu trả lời đã được ghi vào Clarifications. Nếu có quyết định mới thì FR hoặc AC liên quan cũng được cập nhật. Ghi vào nhật ký prompt: số câu hỏi, câu nào bạn **không** theo `Recommended` và vì sao.
 
 ### A4. Plan: dựng kế hoạch kỹ thuật từ Design Context đã duyệt
 
-- **Mục tiêu:** `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`.
-- **Khung 6 câu, chỗ dễ sai nhất:**
-  - (2) Nguồn là `bai-nop/day2/design-context/` **và** code thật (`src/`). Không thiết kế lại.
-  - (4) `research.md` phải dùng **ma trận và trọng số Human đã chốt** (ArchitectureDecision §3: Option 1 121 · Option 2 110 · Option 3 87), không chấm lại; kiến trúc chọn là Option 1 (K-05).
-  - (4) Không sửa endpoint cũ, trừ một 409 đã duyệt (K-07).
+- **Điều kiện:** xong A3.
+- **Kết quả:** `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`.
+
+**Bẫy:**
+- Ô nào trong Technical Context chưa rõ sẽ bị đánh `NEEDS CLARIFICATION`, rồi Phase 0 **cử agent đi nghiên cứu** từng ô đó. Hệ quả: tốn thời gian, và có thể **chọn lại kiến trúc**. Chặn: ngăn xếp đã cố định; `research.md` tổng hợp từ tài liệu Session 2, không nghiên cứu lại.
+- **Cổng Constitution Check báo ERROR** nếu có vi phạm không được biện minh. K-07 sửa endpoint cũ (`PUT /api/slots/:id` thêm 409) đụng nguyên tắc I. Phải bắt ghi vào **Complexity Tracking**: lý do (WL-BR-31, D-29, sửa luôn HT-GAP-10) và vì sao phương án đơn giản hơn bị loại.
+- Template có 3 kiểu cấu trúc thư mục; MedBook là **Single project**.
+- **Đây là chỗ chốt H-01 và H-02** (chuyển từ A2 sang vì là chuyện kỹ thuật):
+  - **[Bạn quyết] H-01:** thêm `WAITLIST_ENABLED` (mặc định `true`; `false` thì route không gọi Engine)? Đề xuất: **có**, vì K-05 đã lấy “tắt được bằng env” làm lý do chọn kiến trúc.
+  - **[Bạn quyết] H-02:** AC giao diện (08.2, 08.4, nhãn của 10.1, đánh dấu của 05.1): test tự động phần dữ liệu API + kiểm tay có ghi kết quả? Đề xuất: **có**.
+
+| Khung | Tự hỏi | Câu trong prompt |
+| --- | --- | --- |
+| ② Đầu vào | Plan nên “thiết kế” hay “chép lại”? | Dựng từ `design-context/` đã duyệt + đối chiếu code thật |
+| ③ Đầu ra | Mỗi file lấy từ tài liệu nào? | Liệt kê từng file → nguồn |
+| ④ Ràng buộc | Cái gì AI không được tự quyết? | Không chấm lại ma trận, không đổi kiến trúc, không nghiên cứu lại |
+| ⑤ Phần của bạn | Chỗ tài liệu không nói gì? | `[CẦN XÁC NHẬN]`, liệt kê cho tôi |
 
 ```text
-/speckit-plan Ngăn xếp cố định theo constitution: Node 20, Express 4, PostgreSQL 16, SQL thuần,
-frontend thuần, KHÔNG thêm dependency runtime. Kế hoạch dựng từ Design Context đã được Human
-duyệt ở Session 2 (bai-nop/day2/design-context/) và đối chiếu với code thật trong src/:
-- research.md: 3 phương án trong ArchitectureAlternatives.md, ma trận + trọng số Human trong
-  ArchitectureDecision.md §3 (giữ nguyên điểm, không chấm lại), phần phản biện §5, quyết định
-  Option 1 (K-05) kèm trade-off K-06, K-07, K-08 và điều kiện chuyển Option 2 (K-04).
-- data-model.md: theo DataModel.md + StateTransition.md (4 bảng mới, unique index, truy vấn
-  chọn ứng viên, biến env).
-- contracts/: theo ApiEventCatalogue.md (WL-API-01 → 11, câu chữ lỗi tiếng Việt, event nội bộ);
-  API cũ chỉ thêm 409 ở PUT /api/slots/:id.
-- plan.md: thành phần Reuse / Extend / Modify / New theo ComponentDesign.md; quy ước bắt buộc ở
+/speckit-plan Ngăn xếp CỐ ĐỊNH theo constitution: Node 20, Express 4, PostgreSQL 16, SQL thuần,
+frontend thuần, KHÔNG thêm dependency runtime; cấu trúc Single project như repo hiện có. Không
+cần nghiên cứu công nghệ: Technical Context không có ô NEEDS CLARIFICATION.
+Dựng kế hoạch từ Design Context đã được Human duyệt ở Session 2 (bai-nop/day2/design-context/),
+đối chiếu với code thật trong src/:
+- research.md: tổng hợp (không nghiên cứu lại) 3 phương án trong ArchitectureAlternatives.md;
+  ma trận + trọng số Human trong ArchitectureDecision.md §3, giữ nguyên điểm 121/110/87; phần
+  phản biện §5; quyết định Option 1 (K-05) kèm K-06, K-07, K-08 và điều kiện chuyển Option 2 (K-04).
+- data-model.md: theo DataModel.md + StateTransition.md.
+- contracts/: theo ApiEventCatalogue.md (WL-API-01 → 11, câu chữ lỗi tiếng Việt, event nội bộ).
+- plan.md: thành phần Reuse / Extend / Modify / New theo ComponentDesign.md; quy ước bắt buộc
   ComponentDesign §3 (khóa slot → chuỗi/đề xuất → mục chờ; cập nhật có điều kiện
   where status='pending'; Engine idempotent; không giữ trạng thái trong bộ nhớ); rủi ro theo
-  SecurityReliabilityReview.md; Constitution Check cho từng nguyên tắc I–VIII.
-- quickstart.md: dữ liệu mẫu và kịch bản kiểm chứng theo AI-Ready-Specification.md §5.3.
-Ràng buộc: không đưa ra quyết định kiến trúc mới; chỗ nào tài liệu Session 2 không nói thì ghi
-[CẦN XÁC NHẬN] và liệt kê cho tôi; không sửa code.
+  SecurityReliabilityReview.md; Constitution Check cho từng nguyên tắc I–VIII. K-07 (thêm 409 ở
+  PUT /api/slots/:id, đưa updateSlot vào giao dịch) ghi vào Complexity Tracking: lý do WL-BR-31,
+  D-29, sửa luôn HT-GAP-10; phương án không sửa bị loại vì để lại khe hở đồng thời.
+- quickstart.md: dữ liệu mẫu và kịch bản kiểm chứng theo bai-nop/day2/AI-Ready-Specification.md §5.3.
+Quyết định của tôi: H-01 = thêm biến WAITLIST_ENABLED (mặc định true; false thì route không gọi
+Engine). H-02 = AC giao diện 08.2, 08.4, 10.1, 05.1 kiểm bằng test tự động phần dữ liệu API
+cộng kịch bản kiểm tay có ghi kết quả.
+Ràng buộc: không đưa ra quyết định kiến trúc mới; không sửa code; chỗ nào tài liệu Session 2
+không nói thì ghi [CẦN XÁC NHẬN] và liệt kê cho tôi.
 ```
 
-**👤 Kiểm tra:** Constitution Check đạt (K-07 được ghi là ngoại lệ đã duyệt); điểm ma trận khớp 121/110/87; `contracts/` đủ 11 API. Commit.
+**👤 Kiểm tra:**
+- `research.md` có điểm 121 / 110 / 87 và chọn Option 1.
+- `plan.md`: Constitution Check đạt; Complexity Tracking có K-07.
+- `grep -oE "WL-API-[0-9]+" -r specs/001-waiting-list/contracts | sort -u | wc -l` ra 11.
+- `data-model.md` có 4 bảng mới và 4 unique index (`one_waiting_entry…`, `one_open_run…`, `one_pending_offer_per_slot`, `one_pending_offer_per_patient`).
+- `grep -rc "NEEDS CLARIFICATION" specs/001-waiting-list/` toàn 0; các mục `[CẦN XÁC NHẬN]` (nếu có) đã được liệt kê cho bạn.
+- Có `WAITLIST_ENABLED` trong phần cấu hình.
+
+Commit.
 
 ### A5. Checklist chất lượng yêu cầu
 
-- **Mục tiêu:** `checklists/<tên>.md` để soát chất lượng **yêu cầu** (đầy đủ, rõ, nhất quán, đo được), không phải soát code. Bước 2.1 sẽ duyệt checklist này, và `/speckit-implement` từ chối chạy nếu checklist còn ô trống.
+- **Điều kiện:** xong A4.
+- **Kết quả:** `specs/001-waiting-list/checklists/offer-engine.md`.
+
+**Bẫy:**
+- Skill định nghĩa checklist là **“unit test cho yêu cầu”**: kiểm xem yêu cầu đã **viết** đủ, rõ, nhất quán, đo được chưa. Không phải *“Verify API returns 200”*. AI hay lẫn, nên nhắc lại trong prompt.
+- Lệnh có thể **hỏi trước tối đa 3 câu** (độ sâu, ai dùng, phạm vi). Trả lời sẵn trong prompt để khỏi bị hỏi.
+- File này là **cổng của `/speckit-implement`**: còn ô `[ ]` thì implement dừng lại và hỏi. Danh sách quá dài sẽ làm bước 2.1 rất nặng; giữ ở mức vừa đủ.
+
+| Khung | Tự hỏi | Câu trong prompt |
+| --- | --- | --- |
+| ① Nhiệm vụ | Kiểm yêu cầu hay kiểm code? | Kiểm chất lượng yêu cầu |
+| ③ Đầu ra | Tên file, độ sâu, ai dùng? | `offer-engine`; cổng chính thức trước implement; người review |
+| ④ Trọng tâm | Vùng rủi ro nào? | Chọn ứng viên, vòng đời đề xuất, đồng thời, thời gian/múi giờ, thông báo, quyền sở hữu, tương thích API cũ |
 
 ```text
-/speckit-checklist Checklist chất lượng YÊU CẦU (không phải review code) cho spec.md và
-plan.md, tên offer-engine. Tập trung vào vùng rủi ro: quy tắc chọn ứng viên và phá hòa, vòng
-đời đề xuất (pending → accepted/declined/expired/cancelled), tranh chấp đồng thời, mốc thời gian
-và múi giờ (HT-GAP-23), thông báo trong ứng dụng, quyền sở hữu dữ liệu, tương thích API cũ.
+/speckit-checklist Tên checklist: offer-engine. Đây là checklist chất lượng YÊU CẦU ("unit test
+cho yêu cầu"), KHÔNG kiểm code hay hành vi chạy. Độ sâu: cổng chính thức trước khi implement;
+người dùng: reviewer. Đối tượng: spec.md, plan.md, data-model.md, contracts/. Trọng tâm: quy tắc
+chọn ứng viên và phá hòa; vòng đời đề xuất (pending → accepted/declined/expired/cancelled);
+tranh chấp đồng thời; mốc thời gian và múi giờ (HT-GAP-23); thông báo trong ứng dụng; quyền sở
+hữu dữ liệu; tương thích API cũ. Mỗi mục dẫn tới mục cụ thể trong spec/plan. Khoảng 20–30 mục.
 ```
 
-**Kết thúc Phần A:** `git add -A && git commit -m "spec package: chuyển từ Session 2 sang Spec-Kit"`, sau đó `git checkout -b feature/waitlist` (bước 0.3 của hướng dẫn).
+**👤 Kiểm tra:** các mục viết dạng câu hỏi về **yêu cầu** (ví dụ “Đã định nghĩa thứ tự phá hòa khi cùng mức ưu tiên chưa?”), không phải kiểm hành vi chạy; mỗi mục có tham chiếu mục trong spec/plan.
+
+### Kết thúc Phần A
+
+```bash
+git add -A && git commit -m "spec package: chuyển từ Session 2 sang Spec-Kit"
+git checkout -b feature/waitlist     # bước 0.3 của HUONG-DAN-ACTIVITY-1.md
+```
 
 ---
 
