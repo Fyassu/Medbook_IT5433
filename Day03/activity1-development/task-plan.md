@@ -18,6 +18,50 @@
 | T-04 | Giao diện staff: form thêm mục chờ | `public/js/views/staff.js`, `public/index.html` | US-01 | T-03 | M |
 | T-05 | Test tích hợp HTTP + DB cho WL-API-01 | `tests/waitlist.test.js` | AC-01.1 → 01.8 | T-01 → T-03, PostgreSQL | M |
 
+### Dependency graph
+
+```mermaid
+flowchart LR
+    DB[(PostgreSQL 16<br/>chưa cài trên máy dev)]:::env
+    T01["T-01 · Bảng waitlist_entries<br/>+ unique index"]:::done
+    T02["T-02 · Repository + service<br/>addToWaitlist"]:::done
+    T03["T-03 · Route POST /api/waitlist<br/>+ requireRole staff"]:::todo
+    T04["T-04 · Giao diện staff"]:::todo
+    T05["T-05 · Test tích hợp<br/>+ test đồng thời"]:::todo
+    QA{{"Activity 2 · QA<br/>kiểm qua API"}}:::gate
+    NEXT["US-06 → 09 · Offer Engine<br/>chọn ứng viên từ mục chờ"]:::later
+
+    T01 -. "cần khi chạy thật<br/>(unit test dùng mock)" .-> T02
+    T02 --> T03
+    T03 --> T04
+    T01 --> T05
+    T03 --> T05
+    DB --> T05
+    DB -. "chạy migration" .-> T01
+    T03 --> QA
+    T05 --> QA
+    T02 -. "dữ liệu đầu vào" .-> NEXT
+
+    classDef done fill:#d8ecd9,stroke:#2e7d32,color:#14213d
+    classDef todo fill:#fbfaf7,stroke:#8a8478,color:#14213d
+    classDef env fill:#f3dfd8,stroke:#b3311a,color:#14213d
+    classDef gate fill:#dce5f7,stroke:#2f5fd0,color:#14213d
+    classDef later fill:#fbfaf7,stroke:#8a8478,stroke-dasharray:4 3,color:#57524a
+```
+
+| Ký hiệu | Nghĩa |
+| --- | --- |
+| Xanh lá | Đã làm trong buổi này (T-01, T-02) |
+| Trắng | Task kế tiếp của US-01 |
+| Đỏ nhạt | Điều kiện môi trường đang chặn |
+| Xanh dương | Điểm bàn giao |
+| Nét đứt | Phụ thuộc mềm hoặc phần việc của User Story khác |
+
+**Đọc graph:**
+- **Đường găng tới QA** là T-02 → T-03 → T-05 → QA, cộng thêm PostgreSQL. Đây là lý do Quality Gate là “PASS có điều kiện”.
+- **T-04 không chặn QA:** QA kiểm qua API, giao diện làm song song sau T-03.
+- **Làm được T-02 trước T-01:** unit test mock repository, nên T-02 không cần bảng chạy thật (cạnh nét đứt).
+
 ## 3. Task được chọn: T-02 (kèm T-01 vì repository cần bảng)
 
 - **Task ID:** T-02 · **Tên:** Nghiệp vụ thêm bệnh nhân vào danh sách chờ (repository + service)
