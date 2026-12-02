@@ -193,17 +193,50 @@ và múi giờ (HT-GAP-23), thông báo trong ứng dụng, quyền sở hữu d
 
 ### Bước 1.1 Tasks
 
-- **Khung 6 câu:** (1) nhóm theo user story · (3) mỗi task có đường dẫn file và mã AC · (4) có task test cho mọi AC trong phạm vi, kể cả test đồng thời · thứ tự tầng.
-- **Câu cần tự trả lời trước khi viết:** vì sao tính năng này cần test đồng thời? (Gợi ý: WL-BR-24, AC-09.6, 09.9, 20.5, và ba unique index.)
+**Điều kiện:** cần `spec.md` và `plan.md` trong `specs/001-waiting-list/` (script `setup-tasks.sh` báo lỗi nếu thiếu), nên làm xong Phần A trước.
+
+**Hai bẫy, phát hiện khi đọc skill và template của Spec-Kit:**
+- Template ghi *“Tests are OPTIONAL – only include them if explicitly requested”*: prompt không đòi rõ thì **không có task test nào**.
+- Đường dẫn mẫu trong template là `src/models/*.py`, `tests/contract/...`: không chỉ đường dẫn thật thì AI dễ tạo thư mục MedBook không có.
+
+**Từ gợi ý thành câu prompt:**
+
+| Gợi ý (hướng dẫn) | Tự hỏi | Câu trong prompt |
+| --- | --- | --- |
+| ① Nhóm theo story, kiểm thử độc lập | Story có thật sự độc lập không? (US-09 cần đề xuất của US-06) | Phần dùng chung đưa vào Foundational; test mỗi story tự dựng dữ liệu bằng SQL |
+| ② Thứ tự tầng | Tầng ứng với story nào? (đối chiếu `bai-nop/day2/README.md` §5) | Foundational → US-01 → US-06 (Engine, trigger sau commit, K-07) → US-09 → US-07 (sweeper) → US-08 → P2 → P3 |
+| ③ Đường dẫn + AC | Template dùng đường dẫn gì? | Liệt kê thư mục thật; cấm `src/models/`; mỗi task ghi AC-xx.y |
+| ④ Test mọi AC + đồng thời | Phải nói gì mới có task test? Vì sao cần test đồng thời? | Đòi TDD rõ ràng. Lý do đồng thời: nhiều tác nhân chạm một slot/đề xuất; tính đúng dựa vào khóa dòng + unique index nên test tuần tự không phát hiện được (nguyên tắc VIII, WL-BR-24); nêu AC-09.6, 09.9, 20.5 và kết quả mong đợi |
+| ⑤⑥ Ràng buộc, điểm dừng | — | Không sửa spec/plan, không task ngoài plan, không đổi endpoint cũ ngoài K-07; chỉ sinh tasks.md |
 
 ```text
-/speckit-tasks Nhóm theo user story để mỗi story kiểm thử độc lập, thứ tự P1 → P2 → P3. Thứ tự
-tầng: migration + repository → Offer Engine (chọn ứng viên, tạo đề xuất) → móc sau commit ở hủy
-lịch và mở lại slot → accept / decline + trùng giờ + tranh chấp → sửa updateSlot (K-07) → tác vụ
-quét hết hạn → API còn lại → giao diện. Mỗi task ghi đường dẫn file và mã AC-xx.y. Mỗi AC trong
-phạm vi có task test, viết test TRƯỚC code của story đó; có task test đồng thời cho AC-09.6,
-09.9, 20.5. Có task kiểm hồi quy 14 test cũ khi bảng mới trống và khi có dữ liệu.
+/speckit-tasks Nhóm task theo user story, thứ tự P1 → P2 → P3; 4 bảng mới, repository và
+config.js đưa vào giai đoạn Foundational. Test của mỗi story tự dựng dữ liệu bằng SQL để story
+kiểm thử được độc lập.
+Thứ tự trong P1: US-01 (thêm mục chờ) → US-06 (chọn ứng viên + tạo đề xuất, rồi móc SAU COMMIT ở
+route hủy lịch và mở lại slot, sửa updateSlot theo K-07) → US-09 (accept/decline, trùng giờ, tranh
+chấp) → US-07 (hết hạn, chuyển người kế, offerSweeper) → US-08 (GET /api/my-offers + thẻ đề xuất).
+Dùng đúng cấu trúc hiện có: src/db/migrate.js, src/repositories/, src/services/, src/routes/,
+src/jobs/, server.js, public/js/views/; test trong tests/waitlist.test.js (node --test, theo mẫu
+tests/api.test.js). Không tạo src/models/.
+Mỗi task ghi đường dẫn file và mã AC-xx.y nó phục vụ.
+TDD: mỗi AC trong phạm vi có task test viết TRƯỚC code của story đó. Bắt buộc có task test đồng
+thời cho AC-09.6, 09.9, 20.5 (gửi song song; đúng một bên thành công; slot tối đa một lịch), vì
+tính đúng dựa vào khóa dòng và unique index mà test tuần tự không phát hiện được (nguyên tắc VIII,
+WL-BR-24). Có task hồi quy: 14 test cũ xanh khi bảng mới trống và khi có dữ liệu.
+AC giao diện 08.2, 08.4, 10.1, 05.1: tạo task kiểm tay có ghi kết quả.
+Ràng buộc: không sửa spec.md, plan.md; không tạo task ngoài thiết kế trong plan.md; không đổi
+endpoint cũ ngoài 409 của K-07. Chỉ sinh tasks.md, chưa viết code.
 ```
+
+**👤 Kiểm tra:**
+- Mỗi story một nhóm, có “Independent Test”.
+- `grep -c "src/models" specs/001-waiting-list/tasks.md` phải ra 0.
+- `grep -oE "AC-[0-9]+\.[0-9]+" specs/001-waiting-list/tasks.md | sort -u | wc -l` so với số AC trong `spec.md`.
+- Có task test cho 09.6, 09.9, 20.5.
+- Trong từng story, test đứng trước code.
+
+Thiếu chỗ nào thì không sửa tay: ghi vào nhật ký prompt, để 1.2 (analyze) bắt và 1.3 sửa.
 
 ### Bước 1.2 Analyze
 
