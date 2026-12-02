@@ -89,4 +89,4 @@ Trạng thái mục chờ do T-02 tạo: chỉ `waiting`.
 | CX-1 | `specializationId` không tồn tại: catalogue chưa có câu chữ lỗi | Bắt lỗi khóa ngoại (`23503`) và trả 400 `Dữ liệu không hợp lệ` (câu chữ mới, cần xác nhận), để không lộ lỗi PostgreSQL; ghi vào known issues |
 | CX-2 | Có kiểm độ dài `note` (≤ 300) ở service không? | Có: quá dài → 400 `Ghi chú quá dài (tối đa 300 ký tự)` (câu chữ mới, cần xác nhận) |
 
-**Approved:** ______ · Ngày: ______
+**Approved:** Vũ Tuấn Minh · Ngày: 20261202

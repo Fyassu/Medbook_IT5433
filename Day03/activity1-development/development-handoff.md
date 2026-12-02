@@ -63,6 +63,6 @@ Nếu nhóm coi K-1 là blocker, kết luận đúng là **FAIL – Not Ready fo
 
 ## 9. Quyết định cuối cùng của Human
 
-- ☐ PASS – Ready for QA ☐ PASS có điều kiện (đóng K-1 trước khi QA bắt đầu) ☐ FAIL – Return to Development
-- Người quyết định: ______ · Ngày: ______
+- ☐ PASS – Ready for QA x PASS có điều kiện (đóng K-1 trước khi QA bắt đầu) ☐ FAIL – Return to Development
+- Người quyết định:  Vũ Tuấn Minh · Ngày: 20261202
 - Lý do / ngoại lệ chấp nhận: ______

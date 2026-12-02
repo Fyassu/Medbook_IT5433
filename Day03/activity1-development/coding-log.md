@@ -49,4 +49,9 @@ T-03 route `POST /api/waitlist` + gắn `server.js` (AC-01.6) · T-04 giao diệ
 
 ## 7. Developer decisions (Human)
 
-______
+- Chấp nhận code T-02 (migration, waitlistRepository, waitlistService, userRepository.findAccountByPatientId).
+- Duyệt CX-1: chuyên khoa không tồn tại → 400 `Dữ liệu không hợp lệ`.
+- Duyệt CX-2: ghi chú > 300 ký tự → 400 `Ghi chú quá dài (tối đa 300 ký tự)`.
+- Đồng ý dùng `parseId` thay cho `toInt` (không chấp nhận giá trị sai bị đổi âm thầm).
+- Đồng ý phần còn lại (T-03 route, T-04 UI, T-05 test tích hợp) làm ở task sau.
+- Người duyệt: Vũ Tuấn Minh · 2026-12-02

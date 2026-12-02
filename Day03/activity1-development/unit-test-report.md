@@ -62,4 +62,6 @@ Theo seed và `bai-nop/day2/AI-Ready-Specification.md` §5.3:
 
 Unit test kiểm **hành vi** qua đầu vào/đầu ra và lời gọi repository. Có kiểm số lần gọi `createEntry` để chứng minh “không tạo”; đây là phụ thuộc nhẹ vào implementation, nhưng chấp nhận được vì AC yêu cầu “không tạo mục”.
 
-**Accept results (Human):** ______
+**Accept results (Human):** Chấp nhận. 16/16 test pass, phủ 6/6 AC trong phạm vi T-02 (AC-01.1 → 01.5, 01.8).
+Ghi nhận giới hạn: chưa có test với PostgreSQL thật và test đồng thời thật (RV-3, chuyển sang T-05);
+AC-01.6 kiểm ở T-03. · Vũ Tuấn Minh · 2026-12-02

@@ -38,5 +38,5 @@
 
 ## 5. Team decision (Human)
 
-- Task được chọn: T-02 (kèm T-01) ☐ đồng ý / ☐ đổi
-- Người duyệt: ______ · Ngày: ______
+- Task được chọn: T-02 (kèm T-01) ☑ đồng ý
+- Người duyệt: Vũ Tuấn Minh · Ngày: 2026-12-02
