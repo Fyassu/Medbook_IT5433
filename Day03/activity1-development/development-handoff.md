@@ -63,6 +63,6 @@ Nếu nhóm coi K-1 là blocker, kết luận đúng là **FAIL – Not Ready fo
 
 ## 9. Quyết định cuối cùng của Human
 
-- ☐ PASS – Ready for QA x PASS có điều kiện (đóng K-1 trước khi QA bắt đầu) ☐ FAIL – Return to Development
-- Người quyết định:  Vũ Tuấn Minh · Ngày: 20261202
-- Lý do / ngoại lệ chấp nhận: ______
+- ☐ PASS – Ready for QA ☑ PASS có điều kiện (đóng K-1 trước khi QA bắt đầu) ☐ FAIL – Return to Development
+- Người quyết định: Vũ Tuấn Minh · Ngày: 2026-12-02
+- Lý do / ngoại lệ chấp nhận: 6/6 tiêu chí đạt, 0 Critical. Điều kiện: chạy migration + 14 test cũ + 16 unit test trên PostgreSQL phải xanh trước khi QA bắt đầu (K-1). Chấp nhận các TECH DEBT RV-3, RV-4, RV-6.
