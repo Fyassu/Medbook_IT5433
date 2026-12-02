@@ -1,0 +1,52 @@
+# Bước 2: Coding log (task T-02)
+
+> 2026-12-02 · Đầu vào: `development-context.md` (Human duyệt CX-1, CX-2 ngày 2026-12-02)
+
+## 1. Coding task đã thực hiện
+
+T-02 · Nghiệp vụ thêm bệnh nhân vào danh sách chờ (repository + service), kèm T-01 (bảng `waitlist_entries`). User Story: US-01.
+
+## 2. File đã thay đổi
+
+| File | Loại | Nội dung |
+| --- | --- | --- |
+| `src/db/migrate.js` | Sửa (chỉ thêm vào cuối) | Bảng `waitlist_entries`, unique index có điều kiện `one_waiting_entry_per_patient_specialization`, index `waitlist_pick_idx`. Không sửa câu SQL cũ |
+| `src/repositories/userRepository.js` | Sửa (thêm 1 hàm) | `findAccountByPatientId(patientId)` |
+| `src/repositories/waitlistRepository.js` | Mới | `findPatientById`, `findDoctorById`, `findWaitingEntry`, `createEntry`, toàn bộ SQL tham số hóa |
+| `src/services/waitlistService.js` | Mới | `addToWaitlist(input, staffUser)` |
+| `tests/waitlist.unit.test.js` | Mới | 14 unit test (Bước 3) |
+| `.gitignore` | Mới | Bỏ `node_modules/` khỏi git (repo khởi đầu chưa có) |
+
+## 3. Business Rules đã hiện thực
+
+| Luật | Vị trí |
+| --- | --- |
+| WL-BR-02 (dữ liệu mục chờ, người tạo là staff) | `waitlistService.addToWaitlist`: tham số `staffUser` |
+| WL-BR-03 (1 mục chờ / bệnh nhân / chuyên khoa) | Kiểm trước bằng `findWaitingEntry` + unique index; bắt `23505` → 409 |
+| WL-BR-04 (3 mức ưu tiên) | Hằng `PRIORITIES` |
+| WL-BR-06 (bác sĩ mong muốn đúng chuyên khoa) | So `doctor.specializationId` |
+| WL-BR-23 (người tạo, thời điểm) | `created_by`; `joined_at default now()` |
+| WL-BR-29 (phải có tài khoản) | `userRepository.findAccountByPatientId` |
+
+## 4. Vòng AI ↔ Developer
+
+| AI sinh ra | Developer phát hiện khi review | Đã yêu cầu sửa / quyết định |
+| --- | --- | --- |
+| Định dùng `toInt` của `validate.js` để đọc mã | `toInt` trả fallback âm thầm, giá trị sai không bị báo (HT-GAP-11, ComponentDesign §1) | Viết `parseId`: không phải số nguyên dương thì 400 |
+| Service chỉ kiểm trùng bằng truy vấn trước khi insert | Hai yêu cầu cùng lúc vẫn lọt qua bước kiểm tra | Bắt lỗi `23505` của unique index → 409 cùng câu chữ (nguyên tắc V) |
+| Lỗi khóa ngoại khi chuyên khoa không tồn tại sẽ lộ thông báo PostgreSQL | Vi phạm ràng buộc “không lộ SQL” | CX-1: Human duyệt 400 `Dữ liệu không hợp lệ` |
+| Ghi chú không giới hạn ở service | DB sẽ ném lỗi `varchar(300)` thô | CX-2: Human duyệt 400 `Ghi chú quá dài (tối đa 300 ký tự)` |
+| Gọi repository bằng destructure | Unit test không mock được | Gọi qua đối tượng module (`waitlistRepository.createEntry`) |
+
+## 5. Giả định
+
+- Phân quyền staff (AC-01.6) do route đảm nhận (T-03); service tin `staffUser` do route truyền vào.
+- `joined_at` lấy theo đồng hồ DB (`now()`), không theo đồng hồ ứng dụng (thống nhất với F-5 của SecurityReliabilityReview).
+
+## 6. Nội dung còn lại cần thực hiện
+
+T-03 route `POST /api/waitlist` + gắn `server.js` (AC-01.6) · T-04 giao diện staff · T-05 test tích hợp với PostgreSQL, gồm test đồng thời AC-01.3 · chạy migration thật.
+
+## 7. Developer decisions (Human)
+
+______

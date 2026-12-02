@@ -54,6 +54,30 @@ async function migrate() {
       on appointments(slot_id)
       where status in ('booked', 'confirmed');
 
+    -- Danh sách chờ (WL-BR-02, 03, 04, 23, 29) · DataModel §2.1
+    create table if not exists waitlist_entries (
+      id serial primary key,
+      patient_id integer not null references patients(id),
+      specialization_id integer not null references specializations(id),
+      preferred_doctor_id integer references doctors(id),
+      priority varchar(10) not null check (priority in ('urgent', 'high', 'normal')),
+      note varchar(300),
+      status varchar(20) not null default 'waiting' check (status in ('waiting', 'scheduled', 'removed')),
+      joined_at timestamptz not null default now(),
+      expired_count integer not null default 0,
+      created_by integer not null references users(id),
+      removed_by integer references users(id),
+      removed_at timestamptz,
+      scheduled_at timestamptz
+    );
+
+    create unique index if not exists one_waiting_entry_per_patient_specialization
+      on waitlist_entries(patient_id, specialization_id)
+      where status = 'waiting';
+
+    create index if not exists waitlist_pick_idx
+      on waitlist_entries(specialization_id, status, joined_at);
+
   `);
 }
 

@@ -19,8 +19,17 @@ async function findForLoginByEmail(email) {
   return rows[0] || null;
 }
 
+// WL-BR-29: bệnh nhân phải có tài khoản đăng nhập mới nhận được đề xuất trong ứng dụng.
+async function findAccountByPatientId(patientId) {
+  const rows = await query(`select ${publicUserColumns} from users where patient_id = $1 limit 1`, [
+    patientId,
+  ]);
+  return rows[0] || null;
+}
+
 module.exports = {
   listDemoUsers,
   findPublicById,
   findForLoginByEmail,
+  findAccountByPatientId,
 };
