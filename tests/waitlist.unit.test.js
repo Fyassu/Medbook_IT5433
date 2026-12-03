@@ -171,3 +171,14 @@ test("lỗi DB khác không bị biến thành lỗi nghiệp vụ", async () =>
   mockRepositories({ createEntry: async () => { throw new Error("connection lost"); } });
   await assert.rejects(waitlistService.addToWaitlist(validInput, STAFF), /connection lost/);
 });
+
+// IR-3 (rà soát độc lập 2026-12-03): mã phải nằm trong kiểu integer của PostgreSQL (tối đa 2147483647),
+// vượt thì 400 theo câu chữ RV-5, không gọi repository (tránh lỗi 22003 lộ ra API).
+test("IR-3 mã vượt 2147483647 → 400 'Dữ liệu không hợp lệ', không gọi repository; 2147483647 vẫn hợp lệ", async () => {
+  const m = mockRepositories();
+  await rejectsWith(waitlistService.addToWaitlist({ ...validInput, patientId: 2147483648 }, STAFF), 400, "Dữ liệu không hợp lệ");
+  await rejectsWith(waitlistService.addToWaitlist({ ...validInput, specializationId: "99999999999" }, STAFF), 400, "Dữ liệu không hợp lệ");
+  assert.equal(m.findPatientById.mock.callCount(), 0);
+  // Biên trên hợp lệ: đi tiếp tới repository (mock không có bệnh nhân này → 404).
+  await rejectsWith(waitlistService.addToWaitlist({ ...validInput, patientId: 2147483647 }, STAFF), 404, "Không tìm thấy bệnh nhân");
+});

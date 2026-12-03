@@ -1,6 +1,6 @@
 # Bước 0: Phân rã User Story và chọn coding task
 
-> WB-3 Activity 1 · 2026-12-02 · Nguồn: `bai-nop/day2/` (AI-Ready Specification Package), `ComponentDesign.md`, `DataModel.md`, `ApiEventCatalogue.md`
+> WB-3 Activity 1 · 2026-12-02 (cập nhật 2026-12-03: graph, T-05, rủi ro) · Nguồn: `bai-nop/day2/` (AI-Ready Specification Package), `ComponentDesign.md`, `DataModel.md`, `ApiEventCatalogue.md`
 
 ## 1. User Story được chọn để phân rã
 
@@ -13,31 +13,30 @@
 | Task | Nội dung | File | AC / Luật | Phụ thuộc | Cỡ |
 | --- | --- | --- | --- | --- | :---: |
 | T-01 | Bảng `waitlist_entries` + unique index có điều kiện | `src/db/migrate.js` | WL-BR-03, AC-01.3 | — | S |
-| **T-02** | **Nghiệp vụ thêm mục chờ: repository + service** | `src/repositories/waitlistRepository.js` (mới), `src/repositories/userRepository.js` (thêm 1 hàm), `src/services/waitlistService.js` (mới) | AC-01.1 → 01.5, 01.8; WL-BR-02, 03, 04, 23, 29 | T-01 (khi chạy thật) | M |
+| **T-02** | **Nghiệp vụ thêm mục chờ: repository + service** | `src/repositories/waitlistRepository.js` (mới), `src/repositories/userRepository.js` (thêm 1 hàm), `src/services/waitlistService.js` (mới) | AC-01.1 → 01.5, 01.8; WL-BR-02, 03, 04, 06, 23, 29 | T-01 | M |
 | T-03 | Route `POST /api/waitlist` (staff), gắn vào `server.js` | `src/routes/waitlist.routes.js` (mới), `server.js` | AC-01.6; WL-API-01 | T-02 | S |
 | T-04 | Giao diện staff: form thêm mục chờ | `public/js/views/staff.js`, `public/index.html` | US-01 | T-03 | M |
-| T-05 | Test tích hợp HTTP + DB cho WL-API-01 | `tests/waitlist.test.js` | AC-01.1 → 01.8 | T-01 → T-03, PostgreSQL | M |
+| T-05 | Test tích hợp **HTTP** cho WL-API-01 (test với DB ở tầng service đã làm trong T-02, ngày 2026-12-03) | `tests/waitlist.test.js` | AC-01.1 → 01.8 qua HTTP, gồm AC-01.6 | T-03 | S |
 
 ### Dependency graph
 
 ```mermaid
 flowchart LR
-    DB[(PostgreSQL 16<br/>chưa cài trên máy dev)]:::env
+    DB[(PostgreSQL<br/>máy dev: PG 19 từ 03/12)]:::env
     T01["T-01 · Bảng waitlist_entries<br/>+ unique index"]:::done
-    T02["T-02 · Repository + service<br/>addToWaitlist"]:::done
+    T02["T-02 · Repository + service<br/>addToWaitlist<br/>+ 10 test với DB thật"]:::done
     T03["T-03 · Route POST /api/waitlist<br/>+ requireRole staff"]:::todo
     T04["T-04 · Giao diện staff"]:::todo
-    T05["T-05 · Test tích hợp<br/>+ test đồng thời"]:::todo
+    T05["T-05 · Test tích hợp HTTP"]:::todo
     QA{{"Activity 2 · QA<br/>kiểm qua API"}}:::gate
     NEXT["US-06 → 09 · Offer Engine<br/>chọn ứng viên từ mục chờ"]:::later
 
-    T01 -. "cần khi chạy thật<br/>(unit test dùng mock)" .-> T02
+    T01 --> T02
     T02 --> T03
     T03 --> T04
-    T01 --> T05
     T03 --> T05
-    DB --> T05
     DB -. "chạy migration" .-> T01
+    DB -. "test DB" .-> T02
     T03 --> QA
     T05 --> QA
     T02 -. "dữ liệu đầu vào" .-> NEXT
@@ -53,14 +52,14 @@ flowchart LR
 | --- | --- |
 | Xanh lá | Đã làm trong buổi này (T-01, T-02) |
 | Trắng | Task kế tiếp của US-01 |
-| Đỏ nhạt | Điều kiện môi trường đang chặn |
+| Đỏ nhạt | Điều kiện môi trường (ngày 2026-12-02 đang chặn; từ 2026-12-03 đã có) |
 | Xanh dương | Điểm bàn giao |
-| Nét đứt | Phụ thuộc mềm hoặc phần việc của User Story khác |
+| Nét đứt | Phụ thuộc vào môi trường hoặc phần việc của User Story khác |
 
 **Đọc graph:**
-- **Đường găng tới QA** là T-02 → T-03 → T-05 → QA, cộng thêm PostgreSQL. Đây là lý do Quality Gate là “PASS có điều kiện”.
+- **Đường găng tới QA qua HTTP** là T-02 → T-03 → T-05 → QA. Ở mức service + DB, T-02 đã bàn giao được (xem `development-handoff.md`).
 - **T-04 không chặn QA:** QA kiểm qua API, giao diện làm song song sau T-03.
-- **Làm được T-02 trước T-01:** unit test mock repository, nên T-02 không cần bảng chạy thật (cạnh nét đứt).
+- **Thay đổi so với kế hoạch ngày 2026-12-02:** khi đó máy chưa có PostgreSQL nên T-02 chỉ có unit test mock, test với DB dồn sang T-05. Ngày 2026-12-03 đã có PostgreSQL, nên test với DB ở tầng service (migration, SQL, unique index, tranh chấp) được làm ngay trong T-02, theo nguyên tắc VIII (test đi cùng hành vi). T-05 chỉ còn phần kiểm qua HTTP.
 
 ## 3. Task được chọn: T-02 (kèm T-01 vì repository cần bảng)
 
@@ -68,7 +67,7 @@ flowchart LR
 - **Mục tiêu:** `waitlistService.addToWaitlist(input, staffUser)` kiểm đủ luật nghiệp vụ và tạo mục chờ trạng thái `waiting`, lưu người tạo.
 - **Lý do chọn:**
   1. Chứa toàn bộ luật nghiệp vụ của US-01.
-  2. Kiểm thử đơn vị được bằng mock repository (`node:test` có sẵn mock, không thêm dependency), nên **không cần PostgreSQL**. Máy hiện chưa có PostgreSQL.
+  2. Kiểm thử đơn vị được bằng mock repository (`node:test` có sẵn mock, không thêm dependency), nên **không cần PostgreSQL**. Máy lúc đó (2026-12-02) chưa có PostgreSQL; ngày 2026-12-03 đã cài và bổ sung test với DB thật.
   3. Vừa thời lượng buổi học.
 - **Ngoài phạm vi:** route và phân quyền (T-03, nên AC-01.6 chưa kiểm ở task này), giao diện (T-04), test tích hợp với DB (T-05).
 
@@ -77,7 +76,7 @@ flowchart LR
 | Rủi ro / giả định | Xử lý |
 | --- | --- |
 | Hai yêu cầu thêm trùng cùng lúc vượt qua bước kiểm tra trước | Unique index có điều kiện là lớp phòng thủ cuối; service bắt lỗi vi phạm (mã `23505`) và trả 409 có nghĩa (nguyên tắc V) |
-| Chưa chạy được migration và test tích hợp vì máy chưa có PostgreSQL | Unit test có mock; T-05 làm sau khi cài DB |
+| Chưa chạy được migration và test tích hợp vì máy chưa có PostgreSQL | Unit test có mock. **Đã xử lý 2026-12-03:** cài PostgreSQL, migration chạy được, 10 test với DB thật trong T-02 |
 | `specializationId` không tồn tại: catalogue chưa có câu chữ lỗi | **Cần xác nhận** (xem development-context §9) |
 
 ## 5. Team decision (Human)

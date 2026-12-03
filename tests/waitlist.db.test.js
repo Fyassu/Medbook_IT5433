@@ -70,3 +70,56 @@ test("DB · WL-BR-03 mục đã gỡ không chặn việc thêm lại (index ch�
   const second = await waitlistService.addToWaitlist(input, STAFF);
   assert.notEqual(second.id, first.id);
 });
+
+// --- Bổ sung 2026-12-03 sau rà soát độc lập (independent-review.md) ---
+
+// IR-1 · AC-01.3 · nguyên tắc V, VIII: test đồng thời ở trên luôn bị chặn ở bước kiểm tra trước (đo 50/50 lần),
+// nên unique index chưa được kiểm thật. Ở đây cả hai yêu cầu cùng vượt qua bước kiểm tra trước
+// (findWaitingEntry trả null, đúng tình huống tranh chấp), INSERT thật đi tới PostgreSQL và unique index phải chặn.
+test("DB · AC-01.3 tranh chấp tới tận INSERT → unique index chặn, đúng 1 thành công, 1 nhận 409", async (t) => {
+  const waitlistRepository = require("../src/repositories/waitlistRepository");
+  t.mock.method(waitlistRepository, "findWaitingEntry", async () => null);
+  const createEntry = t.mock.method(waitlistRepository, "createEntry"); // spy, vẫn gọi SQL thật
+
+  const results = await Promise.allSettled([
+    waitlistService.addToWaitlist(input, STAFF),
+    waitlistService.addToWaitlist(input, STAFF),
+  ]);
+
+  assert.equal(createEntry.mock.callCount(), 2, "cả hai yêu cầu phải chạm INSERT");
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+  const rejected = results.filter((r) => r.status === "rejected");
+  assert.equal(rejected.length, 1);
+  assert.equal(rejected[0].reason.statusCode, 409);
+  assert.equal(rejected[0].reason.message, "Bệnh nhân đã có mục đang chờ ở chuyên khoa này");
+  assert.equal((await waitingRows(1, 1)).length, 1);
+});
+
+// IR-2 · AC-01.2 · WL-BR-06: bác sĩ mong muốn được ghi thật vào DB (seed: BS. Hoàng Anh Tuấn, id 4, Tim mạch).
+test("DB · AC-01.2 có bác sĩ mong muốn cùng chuyên khoa → lưu preferred_doctor_id thật", async () => {
+  await waitlistService.addToWaitlist({ ...input, preferredDoctorId: 4 }, STAFF);
+  const rows = await waitingRows(1, 1);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].preferred_doctor_id, 4);
+});
+
+// IR-2 · WL-BR-06 · WL-API-01: bác sĩ khác chuyên khoa (seed: BS. Nguyễn Thu Mai, id 2, Da liễu) → 400, không tạo.
+test("DB · WL-BR-06 bác sĩ mong muốn khác chuyên khoa → 400, không tạo mục", async () => {
+  await assert.rejects(waitlistService.addToWaitlist({ ...input, preferredDoctorId: 2 }, STAFF), (e) => {
+    assert.equal(e.statusCode, 400);
+    assert.equal(e.message, "Bác sĩ không thuộc chuyên khoa đã chọn");
+    return true;
+  });
+  assert.equal((await waitingRows(1, 1)).length, 0);
+});
+
+// IR-3 · ràng buộc "không lộ lỗi DB" · RV-5: mã vượt kiểu integer của PostgreSQL → 400, không để PostgreSQL ném lỗi 22003.
+test("DB · mã vượt giới hạn integer → 400 'Dữ liệu không hợp lệ', không lộ lỗi PostgreSQL", async () => {
+  for (const bad of [{ patientId: 3000000000 }, { specializationId: "99999999999" }, { preferredDoctorId: 2147483648 }]) {
+    await assert.rejects(waitlistService.addToWaitlist({ ...input, ...bad }, STAFF), (e) => {
+      assert.equal(e.statusCode, 400);
+      assert.equal(e.message, "Dữ liệu không hợp lệ");
+      return true;
+    });
+  }
+});

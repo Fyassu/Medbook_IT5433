@@ -14,7 +14,9 @@ T-02 · Nghiệp vụ thêm bệnh nhân vào danh sách chờ (repository + ser
 | `src/repositories/userRepository.js` | Sửa (thêm 1 hàm) | `findAccountByPatientId(patientId)` |
 | `src/repositories/waitlistRepository.js` | Mới | `findPatientById`, `findDoctorById`, `findWaitingEntry`, `createEntry`, toàn bộ SQL tham số hóa |
 | `src/services/waitlistService.js` | Mới | `addToWaitlist(input, staffUser)` |
-| `tests/waitlist.unit.test.js` | Mới | 14 unit test (Bước 3) |
+| `tests/waitlist.unit.test.js` | Mới | 14 unit test (Bước 3); thêm RV-1, RV-2 sau review; thêm IR-3 ngày 2026-12-03 → 17 test |
+| `tests/waitlist.db.test.js` | Mới (2026-12-03) | 10 test với PostgreSQL thật (§8, §9) |
+| `package.json` | Sửa 1 dòng (2026-12-03) | Script `test` thêm `--test-concurrency=1` (RV-8) |
 | `.gitignore` | Mới | Bỏ `node_modules/` khỏi git (repo khởi đầu chưa có) |
 
 ## 3. Business Rules đã hiện thực
@@ -58,6 +60,18 @@ T-03 route `POST /api/waitlist` + gắn `server.js` (AC-01.6) · T-04 giao diệ
 
 ## 8. Cập nhật 2026-12-03: chạy với PostgreSQL
 
-- Thêm `tests/waitlist.db.test.js` (6 test với DB thật, đóng RV-3 / K-2).
+- Thêm `tests/waitlist.db.test.js` (6 test với DB thật, nhắm đóng RV-3 / K-2; rà soát độc lập chỉ ra test đồng thời chưa chạm unique index, xem §9 IR-1).
 - Sửa `package.json`: `"test": "node --test --test-concurrency=1 tests/*.test.js"`. Nguyên nhân gốc: các file test cùng reset một DB khi chạy song song.
 - Kết quả: migration + seed chạy được trên PostgreSQL 19; `npm test` 36/36 pass.
+
+## 9. Cập nhật 2026-12-03: sửa theo rà soát độc lập
+
+Một phiên AI mới đóng vai reviewer độc lập (`independent-review.md`) chạy lại toàn bộ, kiểm đột biến (mutation check) và tìm ra 3 chỗ cần sửa trong code/test:
+
+| ID | Rà soát phát hiện | Đã làm | Bằng chứng |
+| --- | --- | --- | --- |
+| IR-1 | Test đồng thời AC-01.3 có chạy song song thật, nhưng 50/50 lần yêu cầu thứ hai bị chặn ở bước kiểm tra trước; unique index và nhánh `23505` chưa từng chạy với DB thật | Thêm test DB: cả hai yêu cầu cùng vượt bước kiểm tra trước (đúng tình huống tranh chấp), hai INSERT thật tới PostgreSQL, unique index chặn một; kiểm `createEntry` được gọi 2 lần | Bỏ khối bắt `23505` (M1) → test mới fail |
+| IR-2 | `findDoctorById` (AC-01.2) chưa từng chạy với DB; làm hỏng SQL của nó không làm test nào fail (M4) | Thêm 2 test DB: lưu `preferred_doctor_id` thật; bác sĩ khác chuyên khoa → 400, không tạo mục | Chạy lại M4 → test AC-01.2 mới fail |
+| IR-3 | Mã vượt kiểu `integer` (ví dụ `3000000000`) làm PostgreSQL ném lỗi `22003`, nguyên văn lỗi sẽ lộ ra API qua bộ xử lý lỗi chung | Viết test trước (đỏ), rồi sửa `parseId`: số > 2147483647 → 400 `Dữ liệu không hợp lệ` (câu chữ đã duyệt ở RV-5) | 1 unit test + 1 test DB, đỏ trước khi sửa, xanh sau khi sửa |
+
+Không sửa hay xoá test cũ nào, chỉ thêm test mới. Kết quả: `npm test` **41/41 pass** (14 cũ + 17 unit + 10 DB), chạy 2 lần liên tiếp.

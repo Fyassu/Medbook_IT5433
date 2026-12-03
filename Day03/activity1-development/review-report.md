@@ -54,6 +54,27 @@
 
 | ID | Cập nhật |
 | --- | --- |
-| RV-3 | **Đã xử lý**: thêm 6 test DB thật, gồm test đồng thời thật cho AC-01.3; 6/6 pass |
+| RV-3 | Thêm 6 test DB thật, gồm test đồng thời cho AC-01.3; 6/6 pass. *Rà soát độc lập (§7) chỉ ra test đồng thời này chưa chạm unique index, nên RV-3 mới xử lý một phần. Đóng hẳn sau IR-1, IR-2* |
 | RV-8 (mới) · Tooling · Minor | `npm test` chạy file test song song trên cùng DB → fail ngẫu nhiên. **Đã sửa**: `package.json` script `test` thêm `--test-concurrency=1`. Lưu ý: cờ này có từ Node 20.10; image Docker `node:20-alpine` cần ≥ 20.10 |
 | Kết quả chạy lại | `npm test`: **36/36 pass** (14 cũ + 16 unit + 6 DB), 2 lần liên tiếp |
+
+## 7. Rà soát độc lập (2026-12-03)
+
+Một phiên AI mới đóng vai reviewer độc lập (không tham gia viết code hay báo cáo) chạy lại toàn bộ và kiểm đột biến. Báo cáo đầy đủ: `independent-review.md`. Kết luận của rà soát: số liệu báo cáo trung thực (tái lập đúng 36/36, 14/14 test cũ, coverage), nhưng có 2 điểm nói quá và 3 lỗ hổng của bộ test.
+
+| ID | Nhóm | Severity | Vị trí | Vấn đề | Đề xuất | Decision (Human) | Trạng thái |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| IR-1 | Test quality | Major | `tests/waitlist.db.test.js` (test đồng thời AC-01.3) | Có chạy song song thật, nhưng 50/50 lần yêu cầu thứ hai bị chặn ở bước kiểm tra trước; unique index và nhánh `23505` chưa từng chạy với DB thật. Bỏ khối bắt `23505` (M1) thì test DB vẫn pass | Thêm test buộc cả hai INSERT tới DB | Chọn sửa (trao đổi 2026-12-03) | ✅ Đã thêm D7; M1 nay làm D7 fail |
+| IR-2 | Test quality | Minor | `waitlistRepository.findDoctorById` | SQL chưa từng chạy với DB; làm hỏng nó (M4) không làm test nào fail; AC-01.2 chỉ được kiểm bằng mock | Thêm test DB cho AC-01.2 và WL-BR-06 | Chọn sửa (trao đổi 2026-12-03) | ✅ Đã thêm D8, D9; M4 nay làm D8 fail |
+| IR-3 | Reliability / Security | Minor | `waitlistService.parseId` | Mã > 2147483647 làm PostgreSQL ném `22003`; bộ xử lý lỗi chung trả nguyên văn lỗi DB (vi phạm “không lộ lỗi DB”) khi có route | Chặn ở `parseId` → 400 `Dữ liệu không hợp lệ` (câu chữ RV-5) | Chọn sửa (trao đổi 2026-12-03) | ✅ Test viết trước (đỏ), sửa code (xanh) |
+| IR-4 | Process | Major | review-report §6, development-handoff §10 | Vòng 2026-12-03 (test DB, RV-8, đóng K-1/K-2) do AI tự tuyên bố, không có Human ký | Human ký xác nhận | Accept · đã ký (cuối mục này và handoff §11) | ✅ Đã ký 2026-12-03 |
+| IR-5 | Documentation | Minor | development-handoff §2, §4, §5; dependency graph trong task-plan; dòng T-02 thiếu WL-BR-06 | Tài liệu cũ so với trạng thái 2026-12-03 | Cập nhật | Chọn cập nhật (trao đổi 2026-12-03) | ✅ Đã cập nhật |
+| IR-6 | Documentation | Minor | `ApiEventCatalogue.md` WL-API-01 | Câu chữ lỗi mới của CX-1, CX-2 (`Dữ liệu không hợp lệ`, `Ghi chú quá dài (tối đa 300 ký tự)`) chưa có trong hợp đồng API (nguyên tắc VII) | Đưa vào catalogue qua cổng duyệt tài liệu của Day 2 | Accept · TECH DEBT | TECH DEBT · ghi vào handoff K-6 |
+| IR-7 | Maintainability | Minor | `src/db/migrate.js` | `create unique index if not exists` không áp dụng thay đổi định nghĩa index lên DB đã có; test D1 xanh trên DB cũ (M3a) | Ghi chú cho migration sau; kiểm migration trên DB mới tạo | Accept · TECH DEBT | TECH DEBT · handoff K-8 |
+| IR-8 | Environment | Minor | toàn bộ | Mới chạy trên PostgreSQL 19 + Node 24, chưa chạy trên ngăn xếp mục tiêu (PostgreSQL 16, Node 20 trong Docker) | Chạy lại một lần bằng `docker compose` trước khi QA nhận | Accept · TECH DEBT (rủi ro thấp, không chặn bàn giao) | Còn · handoff K-7 |
+
+**Kết quả chạy lại sau khi sửa IR-1, IR-2, IR-3:** `npm test` **41/41 pass** (14 cũ + 17 unit + 10 DB), 2 lần liên tiếp; `tests/api.test.js`, `src/routes`, `server.js` không đổi so với baseline `b40d331`; `waitlistService.js` 100% line / 97.56% branch, `waitlistRepository.js` 100% line. Kiểm đột biến M1–M6 chạy lại đều bị test bắt (chi tiết `unit-test-report.md` §8.2). `npm run lint` vẫn lỗi thiếu cấu hình (RV-6, có sẵn từ baseline).
+
+**Rủi ro còn lại:** chưa có route (T-03) nên AC-01.6 chưa kiểm; chưa chạy trên ngăn xếp mục tiêu (IR-8).
+
+**Human decision vòng 2026-12-03:** ☑ Chấp nhận các sửa đổi IR-1, IR-2, IR-3, IR-5 và phân loại IR-6, IR-7, IR-8 ☐ Yêu cầu điều chỉnh · Ghi chú: chấp nhận cả vòng 2026-12-03 (test DB, RV-8 đổi script `npm test`, đóng K-1, K-2) · Người duyệt: Vũ Tuấn Minh · Ngày: 2026-12-03

@@ -78,8 +78,8 @@ Trạng thái mục chờ do T-02 tạo: chỉ `waiting`.
 
 | Mục | Ghi chú |
 | --- | --- |
-| PostgreSQL chưa có trên máy | Không chạy được migration và test tích hợp; unit test mock repository |
-| Tranh chấp hai lần thêm cùng lúc | Unique index + bắt `23505` (nguyên tắc V). Không kiểm được bằng unit test mock; cần test tích hợp đồng thời ở T-05 |
+| PostgreSQL chưa có trên máy | Không chạy được migration và test tích hợp; unit test mock repository. *Cập nhật 2026-12-03: đã cài PostgreSQL 19, xem `unit-test-report.md` §8* |
+| Tranh chấp hai lần thêm cùng lúc | Unique index + bắt `23505` (nguyên tắc V). Không kiểm được bằng unit test mock; cần test đồng thời với DB thật. *Cập nhật 2026-12-03: đã có, xem `unit-test-report.md` §8 (IR-1)* |
 | `npm run lint`: repo chưa có file cấu hình ESLint, `node_modules` chưa cài | Có thể không chạy được lint; ghi kết quả thật ở bước 5 |
 
 ## 9. Cần xác nhận (Human)
