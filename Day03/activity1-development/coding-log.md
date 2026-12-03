@@ -55,3 +55,9 @@ T-03 route `POST /api/waitlist` + gắn `server.js` (AC-01.6) · T-04 giao diệ
 - Đồng ý dùng `parseId` thay cho `toInt` (không chấp nhận giá trị sai bị đổi âm thầm).
 - Đồng ý phần còn lại (T-03 route, T-04 UI, T-05 test tích hợp) làm ở task sau.
 - Người duyệt: Vũ Tuấn Minh · 2026-12-02
+
+## 8. Cập nhật 2026-12-03: chạy với PostgreSQL
+
+- Thêm `tests/waitlist.db.test.js` (6 test với DB thật, đóng RV-3 / K-2).
+- Sửa `package.json`: `"test": "node --test --test-concurrency=1 tests/*.test.js"`. Nguyên nhân gốc: các file test cùng reset một DB khi chạy song song.
+- Kết quả: migration + seed chạy được trên PostgreSQL 19; `npm test` 36/36 pass.

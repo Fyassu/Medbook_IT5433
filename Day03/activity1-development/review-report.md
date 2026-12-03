@@ -49,3 +49,11 @@
 | Chưa xử lý (TECH DEBT) | RV-3 (test tích hợp + đồng thời khi có DB, T-05) · RV-4 (tách `patientRepository` sau) · RV-6 (cấu hình ESLint) |
 | Kết quả chạy lại unit test | **16/16 pass**; `waitlistService.js` line 100%, branch 97.44% |
 | Rủi ro còn lại | Chưa chạy migration, SQL thật và 14 test cũ (thiếu PostgreSQL); tranh chấp thật chưa được kiểm |
+
+## 6. Cập nhật 2026-12-03
+
+| ID | Cập nhật |
+| --- | --- |
+| RV-3 | **Đã xử lý**: thêm 6 test DB thật, gồm test đồng thời thật cho AC-01.3; 6/6 pass |
+| RV-8 (mới) · Tooling · Minor | `npm test` chạy file test song song trên cùng DB → fail ngẫu nhiên. **Đã sửa**: `package.json` script `test` thêm `--test-concurrency=1`. Lưu ý: cờ này có từ Node 20.10; image Docker `node:20-alpine` cần ≥ 20.10 |
+| Kết quả chạy lại | `npm test`: **36/36 pass** (14 cũ + 16 unit + 6 DB), 2 lần liên tiếp |

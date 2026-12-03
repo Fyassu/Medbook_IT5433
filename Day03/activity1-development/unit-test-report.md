@@ -65,3 +65,20 @@ Unit test kiểm **hành vi** qua đầu vào/đầu ra và lời gọi reposito
 **Accept results (Human):** Chấp nhận. 16/16 test pass, phủ 6/6 AC trong phạm vi T-02 (AC-01.1 → 01.5, 01.8).
 Ghi nhận giới hạn: chưa có test với PostgreSQL thật và test đồng thời thật (RV-3, chuyển sang T-05);
 AC-01.6 kiểm ở T-03. · Vũ Tuấn Minh · 2026-12-02
+
+## 8. Cập nhật 2026-12-03: chạy với PostgreSQL thật
+
+Máy đã có PostgreSQL 19 (database riêng `medbook`). Thêm `tests/waitlist.db.test.js` (6 test với DB thật) và chạy lại toàn bộ.
+
+| Bộ test | Kết quả |
+| --- | --- |
+| 14 test tích hợp cũ (`tests/api.test.js`) | **14/14 pass**: không hồi quy |
+| 16 unit test (`tests/waitlist.unit.test.js`) | **16/16 pass** |
+| 6 test DB thật (`tests/waitlist.db.test.js`) | **6/6 pass**: migration + unique index có điều kiện; AC-01.1 ghi thật; **AC-01.3 đồng thời thật** (2 request song song → đúng 1 thành công, 1 nhận 409, bảng có 1 mục); AC-01.5; CX-1 (lỗi khóa ngoại thật → 400); thêm lại sau khi gỡ |
+| **Tổng `npm test`** | **36/36 pass**, chạy 2 lần liên tiếp |
+
+Coverage khi chạy đủ: `waitlistService.js` 100% line / 97.44% branch · `waitlistRepository.js` 83.72% · `userRepository.js` 91.43% · `migrate.js` 92.47%.
+
+**Lỗi phát hiện khi chạy:** `npm test` mặc định chạy các file test song song trên cùng một DB; mỗi file reset DB nên đè dữ liệu của nhau, test fail ngẫu nhiên (L-01). Sửa tận gốc: script `test` thêm `--test-concurrency=1`. Không sửa hoặc nới test nào.
+
+Mục §5 “Chưa kiểm thử”: SQL thật, migration, tranh chấp thật và 14 test cũ **đã kiểm**. Còn lại: AC-01.6 (thuộc T-03).

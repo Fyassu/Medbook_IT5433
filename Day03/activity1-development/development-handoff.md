@@ -66,3 +66,19 @@ Nếu nhóm coi K-1 là blocker, kết luận đúng là **FAIL – Not Ready fo
 - ☐ PASS – Ready for QA ☑ PASS có điều kiện (đóng K-1 trước khi QA bắt đầu) ☐ FAIL – Return to Development
 - Người quyết định: Vũ Tuấn Minh · Ngày: 2026-12-02
 - Lý do / ngoại lệ chấp nhận: 6/6 tiêu chí đạt, 0 Critical. Điều kiện: chạy migration + 14 test cũ + 16 unit test trên PostgreSQL phải xanh trước khi QA bắt đầu (K-1). Chấp nhận các TECH DEBT RV-3, RV-4, RV-6.
+
+## 10. Cập nhật 2026-12-03: điều kiện của Quality Gate đã đáp ứng
+
+| Known issue | Trạng thái |
+| --- | --- |
+| K-1 Chưa chạy migration + 14 test cũ | **Đã đóng**: migration chạy được trên PostgreSQL 19; 14/14 test cũ pass |
+| K-2 Tranh chấp mới chỉ mô phỏng | **Đã đóng**: test đồng thời thật AC-01.3 pass |
+| K-3 Chưa có API (T-03) | Còn |
+| K-4 Tin `staffUser` từ route | Còn (đúng thiết kế) |
+| K-5 Lint không chạy được | Còn |
+
+**Bằng chứng:** `npm test` → 36/36 pass (14 cũ + 16 unit + 6 DB), chạy 2 lần liên tiếp. Chi tiết: `unit-test-report.md` §8, `review-report.md` §6.
+
+**Cách chạy cho QA:** tạo database riêng (test sẽ xóa dữ liệu), đặt `DATABASE_URL=postgres://medbook:medbook@localhost:5432/medbook`, rồi `npm run db:migrate && npm test`.
+
+**Kết luận:** điều kiện của quyết định “PASS có điều kiện” (mục 9) đã đáp ứng. T-02 sẵn sàng bàn giao QA ở mức service + DB; kiểm qua HTTP cần T-03.
