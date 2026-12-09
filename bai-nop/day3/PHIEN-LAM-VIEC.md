@@ -16,7 +16,7 @@
 | R4 | **Cài PostgreSQL / Docker** (L-02) + chạy baseline 14 test (bước 0.2) | Máy chưa có | **Bắt buộc trước phiên P4** | ☐ |
 | R5 | Xác nhận các quyết định mình điền sẵn trong prompt: H-01 = thêm `WAITLIST_ENABLED`; H-02 = API tự động + kiểm tay; AC nhắc endpoint giữ nguyên văn; ngày phê chuẩn constitution 2026-12-02 | Điền theo đề xuất để kịp giờ | Trước phiên P3. Không đồng ý thì sửa `spec.md` / `plan.md` rồi chạy lại 1.2 | ☐ |
 | R6 | Q28, Q37 (PO), R-01 (giảng viên) | Ngoài MVP | Không chặn | ☐ |
-| R7 | Xóa hoặc chuyển thành `.md` hai file trích slide bị lỗi dấu (`Study/nguon/Session 2.txt`, `Session 3.txt`) | — | Lúc rảnh | ☐ |
+| R7 | Xóa hoặc chuyển thành `.md` hai file trích slide bị lỗi dấu (`Study/nguon/Session 2.txt`, `Session 3.txt`) | — | Lúc rảnh | ☑ Đã xoá 2026-12-05; thay bằng `Study/Session 2.md`, `Session 3.md` |
 
 ## 2. Bản đồ phiên
 
